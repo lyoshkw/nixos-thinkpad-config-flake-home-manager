@@ -33,7 +33,7 @@ if [[ "$MODE" != "light" && "$MODE" != "dark" ]]; then
   exit 1
 fi
 
-# Mémoriser le mode pour les changements de fond déclenchés par Waypaper / le picker.
+# Mémoriser le mode pour les changements de fond déclenchés par Waypaper.
 MODE_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/matugen/mode"
 mkdir -p "$(dirname "$MODE_FILE")"
 printf '%s\n' "$MODE" > "$MODE_FILE"
@@ -47,16 +47,17 @@ WALLPAPER_PATH="$(realpath -- "$IMAGE")"
 LOG="$HOME/.cache/matugen-generate.log"
 mkdir -p "$(dirname "$LOG")"
 
-# Borner le log : d'anciens chemins /nix/store disparus l'ont fait grossir
-# inutilement (~1 Mio). Au-delà d'1 Mio, on ne garde que les 2 000 dernières
-# lignes pour conserver les erreurs récentes sans noyer le fichier.
-if [[ -f "$LOG" ]] && (( $(stat -c %s -- "$LOG" 2>/dev/null || echo 0) > 1048576 )); then
-  tail -n 2000 -- "$LOG" >"$LOG.tmp" && mv "$LOG.tmp" "$LOG"
-fi
-
 # Une seule génération Matugen à la fois.
 exec 9>"$HOME/.cache/matugen-generate.lock"
 flock 9
+
+# Borner le log : d'anciens chemins /nix/store disparus l'ont fait grossir
+# inutilement (~1 Mio). Au-delà d'1 Mio, on ne garde que les 2 000 dernières
+# lignes pour conserver les erreurs récentes sans noyer le fichier.
+# Fait sous le verrou pour éviter deux rotations concurrentes.
+if [[ -f "$LOG" ]] && (( $(stat -c %s -- "$LOG" 2>/dev/null || echo 0) > 1048576 )); then
+  tail -n 2000 -- "$LOG" >"$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+fi
 
 # Exported so per-template post_hooks (pywalfox, gtk4, …) can branch on mode.
 export KATUGEN_MODE="$MODE"
