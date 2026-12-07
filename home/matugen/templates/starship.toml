@@ -1,0 +1,18 @@
+[palettes.hyprlain]
+color0 = "{{ colors.surface.default.hex }}"
+color1 = "{{ colors.surface_container_lowest.default.hex }}"
+color2 = "{{ colors.surface_container_low.default.hex }}"
+color3 = "{{ colors.primary_container.default.hex }}"
+color4 = "{{ colors.primary.default.hex }}"
+color5 = "{{ colors.secondary.default.hex }}"
+color6 = "{{ colors.tertiary.default.hex }}"
+color7 = "{{ colors.surface_container.default.hex }}"
+color8 = "{{ colors.on_surface_variant.default.hex }}"
+color9 = "{{ colors.primary.default.hex }}"
+selection = "{{ colors.secondary_container.default.hex }}"
+fg = "{{ colors.on_surface.default.hex }}"
+url = "{{ colors.tertiary.default.hex }}"
+
+[templates.starship]
+input_path  = '/home/lain/.config/matugen/templates/starship.toml'
+output_path = '~/.config/starship/starship-matugen.toml'

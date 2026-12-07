@@ -1,0 +1,18 @@
+/* HyprNova adapted for Matugen */
+
+* {
+    background: {{colors.surface.dark.hex}};
+    background-alt: {{colors.surface_container.dark.hex}};
+    foreground: {{colors.on_surface.dark.hex}};
+
+    selected: {{colors.primary.dark.hex}};
+    active: {{colors.secondary.dark.hex}};
+    urgent: {{colors.error.dark.hex}};
+
+    text: {{colors.on_surface.dark.hex}};
+    text-selected: {{colors.on_primary.dark.hex}};
+
+    shade-bg: {{colors.surface_container_high.dark.hex}};
+    shade-shadow: {{colors.surface_container_low.dark.hex}};
+    shade-border: {{colors.outline_variant.dark.hex}};
+}

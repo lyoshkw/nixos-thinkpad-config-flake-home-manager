@@ -1,0 +1,78 @@
+/* Thème wlogout — généré par matugen (template)
+   Les expressions Matugen sont remplacées par les couleurs du fond d’écran. */
+
+/* Base : tout est plat, sans image ni ombre, même police que mangobar */
+* {
+    background-image: none;
+    box-shadow: none;
+    outline: none;
+    font-family: "Libertinus Mono";
+    font-size: 20px;
+}
+
+window {
+    background-color: alpha({{ colors.surface.default.hex }}, 0.55);
+}
+
+/* Boutons : juste du texte, transparents */
+button {
+    color: {{ colors.on_surface_variant.default.hex }};
+    background-color: transparent;
+    border-style: solid;
+    border-width: 0 0 2px 0;
+    border-color: transparent;
+    border-radius: 0;
+    margin: 0;
+    transition: all 200ms ease;
+}
+
+/* Survol / sélection au clavier : texte coloré + léger voile + trait en dessous */
+button:hover,
+button:focus {
+    color: {{ colors.primary.default.hex }};
+    background-color: alpha({{ colors.primary.default.hex }}, 0.10);
+    border-bottom-color: {{ colors.primary.default.hex }};
+}
+
+/* Pendant le clic */
+button:active {
+    color: {{ colors.on_primary_container.default.hex }};
+    background-color: alpha({{ colors.primary_container.default.hex }}, 0.60);
+    border-bottom-color: {{ colors.primary.default.hex }};
+}
+
+/* Le bouton "Éteindre" passe en couleur d'erreur au survol, pour éviter les faux clics */
+#shutdown:hover,
+#shutdown:focus {
+    color: {{ colors.error.default.hex }};
+    background-color: alpha({{ colors.error.default.hex }}, 0.10);
+    border-bottom-color: {{ colors.error.default.hex }};
+}
+
+/* Icônes */
+button {
+    background-repeat: no-repeat;
+    background-position: center 30%;
+    background-size: 48px 48px;
+    padding-top: 64px;
+}
+
+#lock {
+    background-image: url("icons/lock.png");
+}
+
+#logout {
+    background-image: url("icons/logout.png");
+}
+
+#suspend {
+    background-image: url("icons/suspend.png");
+}
+
+#reboot {
+    background-image: url("icons/reboot.png");
+}
+
+#shutdown {
+    background-image: url("icons/shutdown.png");
+}

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-matugen-apps"
+export GTK_THEME=Breeze-Dark-Matugen
+APP="blueman-manager"
+BIN=$(command -v "$APP") || { echo "Introuvable : $APP" >&2; exit 127; }
+exec "$BIN" "$@"

@@ -1,0 +1,81 @@
+* {
+    font-family: "Libertinus Mono";
+    font-size: 13px;
+    color: {{colors.on_surface.default.hex}};
+}
+
+#bar {
+    background-color: {{colors.surface.default.hex}};
+    padding: 0px;
+    margin: 0px;
+}
+
+#tags {
+    background-color: {{colors.surface.default.hex}};
+    color: {{colors.on_surface_variant.default.hex}};
+    padding: 0px;
+    margin: 0px;
+    border-radius: 0px;
+    min-width: 24px;
+}
+
+#tags.empty {
+    background-color: {{colors.surface.default.hex}};
+    color: {{colors.on_surface_variant.default.hex}};
+}
+
+#tags.occupied {
+    background-color: {{colors.surface.default.hex}};
+    color: {{colors.on_surface.default.hex}};
+}
+
+#tags.active {
+    background-color: {{colors.surface.default.hex}};
+    color: {{colors.primary.default.hex}};
+    border-radius: 0px;
+}
+
+#tags.urgent {
+    background-color: {{colors.error.default.hex}};
+    color: {{colors.on_error.default.hex}};
+}
+
+#title {
+    background-color: {{colors.surface.default.hex}};
+    color: {{colors.on_surface.default.hex}};
+}
+
+#brightness,
+#tray,
+#custom-player,
+#custom-kdeconnect,
+#custom-session {
+    background-color: {{colors.surface.default.hex}};
+    color: {{colors.on_surface.default.hex}};
+    padding: 0px 6px;
+    margin: 0px;
+    border-radius: 0px;
+}
+
+tags:hover {
+    color: {{colors.on_surface_variant.default.hex}};
+    background-color: {{colors.surface.default.hex}};
+}
+
+workspaces:hover {
+    color: {{colors.on_surface_variant.default.hex}};
+    background-color: {{colors.surface.default.hex}};
+}
+
+#volume,
+#network,
+#clock,
+#custom-bluetooth,
+#custom-clipboard,
+#custom-overflow {
+    background-color: {{colors.surface.default.hex}};
+    color: {{colors.on_surface.default.hex}};
+    padding: 0px 6px;
+    margin: 0px;
+    border-radius: 0px;
+}

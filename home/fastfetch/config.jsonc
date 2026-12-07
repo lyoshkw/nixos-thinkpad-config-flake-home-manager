@@ -1,0 +1,112 @@
+// ~/.config/fastfetch/config.jsonc
+{
+  "logo": {
+    "source": "/etc/nixos/home/fastfetch/ascii.txt",
+    "type": "auto",
+    "height": 17,
+    "padding": {
+      "top": 1,
+      "right": 1,
+      "left": 0
+    }
+  },
+  "display": {
+    "separator": "    "
+  },
+  "modules": [
+    {
+      "type": "custom",
+      "format": "┌──────────────────────────────────────────────┐"
+    },
+    "break",
+    {
+      "type": "os",
+      "key": "  ",
+      "keyColor": "default"
+    },
+    {
+      "type": "kernel",
+      "key": "  ",
+      "keyColor": "default"
+    },
+    {
+      "type": "packages",
+      "key": "  󰮯",
+      "keyColor": "default"
+    },
+    {
+      "type": "wm",
+      "key": "  󰨇",
+      "keyColor": "default",
+    },
+    {
+      "type": "terminal",
+      "key": "  ",
+      "keyColor": "default"
+    },
+    {
+      "type": "shell",
+      "key": "  ",
+      "keyColor": "default"
+    },
+    {
+      "type": "uptime",
+      "key": "  ",
+      "keyColor": "default"
+    },
+    {
+      "type": "command",
+      "key": "  󱦟",
+      "keyColor": "default",
+      "text": "bash -c 'DAYS=$(( ($(date +%s) - $(stat -c %W /)) / 86400 )); echo \"$DAYS days\"'"
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "├──────────────────────────────────────────────┤"
+    },
+    "break",
+    {
+      "type": "host",
+      "format": "{5} {1} ",
+      "key": "  ",
+      "keyColor": "default"
+    },
+    {
+      "type": "cpu",
+      "key": "  ",
+      "keyColor": "default"
+    },
+    {
+      "type": "gpu",
+      "key": "  󱤓",
+      "keyColor": "default"
+    },
+    {
+      "type": "board",
+      "key": "  ",
+      "keyColor": "default"
+    },
+    {
+      "type": "disk",
+      "key": "  ",
+      "keyColor": "default",
+      "folders": "/:/home"
+    },
+    {
+      "type": "display",
+      "key": "  󰍹",
+      "keyColor": "default"
+    },
+    {
+      "type": "memory",
+      "key": "  󰍛",
+      "keyColor": "default"
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "└─────────────────────────────────────────────┘"
+    }
+  ]
+}

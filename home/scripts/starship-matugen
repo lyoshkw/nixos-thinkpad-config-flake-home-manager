@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+STARSHIP="$HOME/.config/starship.toml"
+PALETTE="$HOME/.config/starship/matugen-palette.toml"
+BACKUP="$HOME/.config/starship/starship.toml.katugen-backup"
+
+[[ -f "$STARSHIP" ]] || exit 0
+[[ -f "$PALETTE" ]] || exit 0
+
+cp "$STARSHIP" "$BACKUP"
+
+python3 - "$STARSHIP" "$PALETTE" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+starship = Path(sys.argv[1])
+palette = Path(sys.argv[2])
+
+config = starship.read_text()
+new_palette = palette.read_text().rstrip()
+
+pattern = r'\[palettes\.hyprlain\].*?(?=\n\[|\Z)'
+
+if not re.search(pattern, config, re.S):
+    raise SystemExit("Bloc [palettes.hyprlain] introuvable")
+
+config = re.sub(pattern, new_palette, config, count=1, flags=re.S)
+
+starship.write_text(config)
+PY
