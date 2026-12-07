@@ -201,7 +201,7 @@ foot)
     # Create the config file with the matugen theme
     cat >"$CONFIG_FILE" <<'EOF'
 [main]
-include=~/.config/foot/themes/matugen
+include=~/.config/foot/themes/matugen.ini
 EOF
   else
     # Check if theme is already set to matugen
@@ -210,10 +210,10 @@ EOF
       sed -i '/include=.*themes/d' "$CONFIG_FILE"
       if grep -q '^\[main\]' "$CONFIG_FILE"; then
         # Insert the include line after the existing [main] section header
-        sed -i '/^\[main\]/a include=~/.config/foot/themes/matugen' "$CONFIG_FILE"
+        sed -i '/^\[main\]/a include=~/.config/foot/themes/matugen.ini' "$CONFIG_FILE"
       else
         # If [main] doesn't exist, create it at the beginning with the include
-        sed -i '1i [main]\ninclude=~/.config/foot/themes/matugen\n' "$CONFIG_FILE"
+        sed -i '1i [main]\ninclude=~/.config/foot/themes/matugen.ini\n' "$CONFIG_FILE"
       fi
     fi
   fi

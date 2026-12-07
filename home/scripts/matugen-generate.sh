@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 mugi (https://github.com/notmugi)
 #
-# Usage: matugen-generate.sh <light|dark> /path/to/image
-# Generates a Material You scheme from $image and applies it to KDE + GTK +
-# Firefox. Per-template post_hooks handle per-app integration.
+# Usage: matugen-generate.sh <light|dark> /path/to/image [--lightglass|--darkglass]
+# Génère un schéma Material You depuis $image et l'applique via les templates
+# déclarés dans config.toml. Les post_hooks gèrent l'intégration par application.
 
 set -euo pipefail
 
@@ -47,6 +47,13 @@ WALLPAPER_PATH="$(realpath -- "$IMAGE")"
 LOG="$HOME/.cache/matugen-generate.log"
 mkdir -p "$(dirname "$LOG")"
 
+# Borner le log : d'anciens chemins /nix/store disparus l'ont fait grossir
+# inutilement (~1 Mio). Au-delà d'1 Mio, on ne garde que les 2 000 dernières
+# lignes pour conserver les erreurs récentes sans noyer le fichier.
+if [[ -f "$LOG" ]] && (( $(stat -c %s -- "$LOG" 2>/dev/null || echo 0) > 1048576 )); then
+  tail -n 2000 -- "$LOG" >"$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+fi
+
 # Une seule génération Matugen à la fois.
 exec 9>"$HOME/.cache/matugen-generate.lock"
 flock 9
@@ -77,9 +84,13 @@ fi
 {
   echo "==== $(date -Iseconds) | mode=$MODE | image=$WALLPAPER_PATH ===="
 
-  # Generate. --source-color-index 0 picks the most dominant color
-  # non-interactively (no "multiple source colors" prompt).
-   matugen image \
+  # --continue-on-error : un template ou un hook en échec ne doit pas annuler
+  # tout le thème. --fallback-color fournit une couleur de secours si l'image
+  # ne permet pas d'extraire une palette exploitable.
+  # --source-color-index 0 sélectionne la couleur dominante sans prompt.
+  matugen image \
+    --continue-on-error \
+    --fallback-color '#7f2831' \
     --mode "$MODE" \
     --type scheme-fidelity \
     --source-color-index 0 \
@@ -89,23 +100,27 @@ fi
   ROFI_PREVIEW="$HOME/.cache/rofi-wallpaper-preview.png"
   mkdir -p "$HOME/.cache"
 
-  magick "$WALLPAPER_PATH" \
+  if ! magick "$WALLPAPER_PATH" \
     -auto-orient \
     -resize '1600x250^' \
     -gravity center \
     -extent 1600x250 \
-    -strip "$ROFI_PREVIEW"
+    -strip "$ROFI_PREVIEW"; then
+    echo "⚠  Aperçu Rofi non généré (image illisible ?) : $ROFI_PREVIEW" >&2
+  fi
 
-      # Convertir les icônes wlogout après génération Matugen
-      WLOGOUT_ICONS="$HOME/.config/wlogout/icons"
+  # Convertir les icônes wlogout après génération Matugen.
+  WLOGOUT_ICONS="$HOME/.config/wlogout/icons"
 
-      for name in lock logout suspend reboot shutdown; do
-        svg="$WLOGOUT_ICONS/$name.svg"
-        png="$WLOGOUT_ICONS/$name.png"
-        if [[ -f "$svg" && ( ! -e "$png" || "$svg" -nt "$png" ) ]]; then
-          rsvg-convert -w 48 -h 48 -o "$png" "$svg"
-        fi
-      done
+  for name in lock logout suspend reboot shutdown; do
+    svg="$WLOGOUT_ICONS/$name.svg"
+    png="$WLOGOUT_ICONS/$name.png"
+    if [[ -f "$svg" && ( ! -e "$png" || "$svg" -nt "$png" ) ]]; then
+      if ! rsvg-convert -w 48 -h 48 -o "$png" "$svg"; then
+        echo "⚠  Icône wlogout non convertie : $svg" >&2
+      fi
+    fi
+  done
 
   # Flush the queued per-app applies in parallel. Each line is "<app>\t<mode>".
   if [ -s "$KATUGEN_QUEUE" ] && [ -x "$APPLY_DST" ]; then
@@ -125,13 +140,13 @@ fi
   systemctl --user try-restart mangobar.service || true
 
   # KDE : appliquer le thème uniquement dans une session Plasma.
-if [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]] &&
-  [[ -n "${KDE_FULL_SESSION:-}" ]] &&
-  command -v plasma-apply-colorscheme >/dev/null 2>&1 &&
-  command -v kwriteconfig6 >/dev/null 2>&1; then
-  kwriteconfig6 --file kdeglobals --group General --key ColorScheme ""
-  plasma-apply-colorscheme matugen || true
-fi
+  if [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]] &&
+    [[ -n "${KDE_FULL_SESSION:-}" ]] &&
+    command -v plasma-apply-colorscheme >/dev/null 2>&1 &&
+    command -v kwriteconfig6 >/dev/null 2>&1; then
+    kwriteconfig6 --file kdeglobals --group General --key ColorScheme ""
+    plasma-apply-colorscheme matugen || true
+  fi
 
 
   echo "Done."

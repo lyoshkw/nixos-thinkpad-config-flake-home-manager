@@ -7,7 +7,12 @@ WALLPAPER="${2:-}"
 
 # Waypaper exécute post_command pour chaque sortie lors de --restore.
 # Les autres écrans gardent leur fond indépendant sans relancer Matugen.
-[[ "$MONITOR" == "DP-2" || "$MONITOR" == "eDP-1" ]] || exit 0
+# La sortie qui pilote le thème est centralisée dans ~/.config/katugen/monitor
+# (gérée par home/matugen.nix), avec eDP-1 comme valeur par défaut.
+MONITOR_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/katugen/monitor"
+TARGET_MONITOR="$(head -n1 "$MONITOR_FILE" 2>/dev/null || true)"
+TARGET_MONITOR="${TARGET_MONITOR:-eDP-1}"
+[[ "$MONITOR" == "$TARGET_MONITOR" ]] || exit 0
 
 if [[ -z "$WALLPAPER" || ! -f "$WALLPAPER" ]]; then
   printf 'Waypaper/Matugen : image absente pour %s : %s\n' \

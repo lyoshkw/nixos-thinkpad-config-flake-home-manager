@@ -85,46 +85,7 @@
           WAYPAPER="$HOME/.config/waypaper/config.ini"
 
 
-          WALLPAPER="$(${pkgs.python3}/bin/python3 - "$WAYPAPER" <<'PY'
-import configparser
-import os
-import sys
-
-config = configparser.ConfigParser(interpolation=None)
-config.read(sys.argv[1])
-
-monitors = [
-    item.strip()
-    for item in config.get("Settings", "monitors", fallback="").splitlines()
-    if item.strip()
-]
-wallpapers = [
-    os.path.expanduser(item.strip())
-    for item in config.get("Settings", "wallpaper", fallback="").splitlines()
-    if item.strip()
-]
-
-candidates = [
-    (monitor, wallpaper)
-    for monitor, wallpaper in zip(monitors, wallpapers)
-    if os.path.isfile(wallpaper)
-]
-
-# On privilégie l'écran externe, puis l'écran interne, puis le premier fond valide :
-# Waypaper peut être configuré uniquement sur eDP-1 (cas actuel).
-for preferred in ("DP-2", "eDP-1"):
-    for monitor, wallpaper in candidates:
-        if monitor == preferred:
-            print(wallpaper)
-            raise SystemExit(0)
-
-if candidates:
-    print(candidates[0][1])
-else:
-    print("Aucun fond valide dans la config Waypaper", file=sys.stderr)
-    sys.exit(1)
-PY
-          )"
+          WALLPAPER="$(${config.home.homeDirectory}/.local/bin/waypaper-monitor "$WAYPAPER")"
 
 
           if [[ ! -f "$THEME" ]]; then
