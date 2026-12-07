@@ -29,6 +29,8 @@ in
     settings = {
       server = "192.168.0.47:5258";
       certificate = "/etc/rkvm/certificate.pem";
+      # Valeur factice : le vrai secret est injecté au runtime par rkvmClient.
+      password = "provided-by-systemd-credential";
     };
   };
 
