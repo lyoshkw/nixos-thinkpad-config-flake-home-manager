@@ -139,6 +139,7 @@
             ./modules/fonts.nix
             ./modules/locale.nix
             ./modules/optimization.nix
+            ./modules/tailscale.nix
 
             # ========================================
             # HOME MANAGER

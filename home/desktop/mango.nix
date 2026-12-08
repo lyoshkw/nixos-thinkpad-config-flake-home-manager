@@ -380,6 +380,14 @@ autostart_sh = ''
   fi
 
   mako &
+
+  # Interface système Tailscale : une seule instance, seulement si la
+  # sous-commande existe dans cette version.
+  if command -v tailscale >/dev/null 2>&1 &&
+    tailscale help 2>/dev/null | grep -q '^  systray' &&
+    ! pgrep -f 'tailscale systray' >/dev/null 2>&1; then
+    tailscale systray >/dev/null 2>&1 &
+  fi
 '';
   };
 }

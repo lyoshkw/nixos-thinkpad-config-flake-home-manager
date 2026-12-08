@@ -41,6 +41,61 @@ in
     blueman
     pavucontrol
     playerctl
+
+    # Menu Tailscale (rofi) + lancement du systray, utilisés par mangobar.
+    (writeShellApplication {
+      name = "tailscale-menu";
+      runtimeInputs = [ jq procps rofi tailscale ];
+      text = ''
+        state() {
+          if ! command -v tailscale >/dev/null 2>&1; then
+            printf 'off'
+            return
+          fi
+          case "$(tailscale status --json 2>/dev/null | jq -r '.BackendState // empty' 2>/dev/null)" in
+            Running) printf 'ts' ;;
+            NeedsLogin) printf 'login' ;;
+            Stopped | NoState) printf 'off' ;;
+            *) printf '?' ;;
+          esac
+        }
+
+        systray() {
+          command -v tailscale >/dev/null 2>&1 || return 0
+          tailscale help 2>/dev/null | grep -q '^  systray' || return 0
+          pgrep -f 'tailscale systray' >/dev/null 2>&1 && return 0
+          tailscale systray >/dev/null 2>&1 &
+        }
+
+        menu() {
+          local st choice
+          st="$(state)"
+          local -a items=()
+          case "$st" in
+            ts) items=("Déconnecter" "Statut" "Interface systray") ;;
+            login) items=("Se connecter" "Interface systray") ;;
+            *) items=("Se connecter" "Statut") ;;
+          esac
+          choice="$(printf '%s\n' "''${items[@]}" | rofi -dmenu -p 'Tailscale')" || return 0
+          case "$choice" in
+            "Se connecter") tailscale up ;;
+            "Déconnecter") tailscale down ;;
+            "Statut") tailscale status | rofi -dmenu -p 'Tailscale' ;;
+            "Interface systray") systray ;;
+          esac
+        }
+
+        case "''${1:-status}" in
+          status) state ;;
+          menu) menu ;;
+          systray) systray ;;
+          *)
+            echo "usage: tailscale-menu {status|menu|systray}" >&2
+            exit 1
+            ;;
+        esac
+      '';
+    })
   ];
 
   services.mangobar = {
@@ -62,6 +117,7 @@ in
         "pulseaudio"
         "custom/bluetooth"
         "network"
+        "custom/tailscale"
         "custom/kdeconnect"
         "tray"
         "battery"
@@ -82,6 +138,15 @@ in
         "format-disconnected" = "{icon}";
         "on-click" =
           "env XDG_CONFIG_HOME=${config.home.homeDirectory}/.config/gtk-matugen-apps GTK_THEME=Breeze-Dark-Matugen nm-connection-editor";
+      };
+
+      # Tailscale : ts = connecté, login = à authentifier, off = arrêté, ? = inconnu.
+      "custom/tailscale" = {
+        exec = "tailscale-menu status";
+        interval = 10;
+        format = "{}";
+        "on-click" = "tailscale-menu menu";
+        "on-click-right" = "tailscale-menu systray";
       };
 
       "custom/bluetooth" = {
