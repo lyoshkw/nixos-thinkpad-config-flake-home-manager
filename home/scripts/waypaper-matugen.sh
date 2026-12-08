@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Matugen est piloté par le fond d'écran défini dans Waypaper (eDP-1 / DP-2).
+# Matugen est piloté par le fond d'écran défini dans Waypaper (eDP-1).
 set -Eeuo pipefail
 
 MONITOR="${1:-}"
