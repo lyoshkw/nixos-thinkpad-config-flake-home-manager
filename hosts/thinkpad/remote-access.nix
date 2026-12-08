@@ -1,20 +1,13 @@
 { config, pkgs, lib, ... }:
 
 let
-  # Le secret RKVM n'est plus stocké dans le store : il est lu depuis une
-  # credential systemd (root:root 0600) puis injecté dans une config TOML
-  # éphémère sous /run au démarrage du service.
-  rkvmClient = pkgs.writeShellScript "rkvm-client-with-secret" ''
-    set -euo pipefail
-    cfg="$(mktemp /run/rkvm-client.XXXXXX)"
-    chmod 600 "$cfg"
-    trap 'rm -f "$cfg"' EXIT
-    printf 'server = "%s"\ncertificate = "%s"\npassword = "%s"\n' \
-      "192.168.0.47:5258" \
-      "/etc/rkvm/certificate.pem" \
-      "$(cat "$CREDENTIALS_DIRECTORY/rkvm-password")" > "$cfg"
-    exec ${pkgs.rkvm}/bin/rkvm-client "$cfg"
-  '';
+  # On remplace le mot de passe par le placeholder sops ; le fichier TOML
+  # final est rendu à l'activation dans /run/secrets/rendered/.
+  rkvmSettings = config.services.rkvm.client.settings // {
+    password = config.sops.placeholder."rkvm-password";
+  };
+
+  rkvmConfig = (pkgs.formats.toml { }).generate "rkvm-client.toml" rkvmSettings;
 in
 {
   # ============================================================
@@ -29,9 +22,19 @@ in
     settings = {
       server = "192.168.0.47:5258";
       certificate = "/etc/rkvm/certificate.pem";
-      # Valeur factice : le vrai secret est injecté au runtime par rkvmClient.
-      password = "provided-by-systemd-credential";
+      # Valeur factice : remplacée à l'exécution par le secret sops.
+      password = "placeholder";
     };
+  };
+
+  # Le mot de passe vient de secrets/rkvm.yaml (chiffré avec sops-nix).
+  sops.secrets."rkvm-password" = { };
+
+  sops.templates."rkvm-client.toml" = {
+    content = builtins.readFile rkvmConfig;
+    owner = "root";
+    mode = "0400";
+    restartUnits = [ "rkvm-client.service" ];
   };
 
   systemd.services.rkvm-client = {
@@ -41,8 +44,7 @@ in
 
     serviceConfig = {
       Restart = lib.mkForce "no";
-      LoadCredential = "rkvm-password:/etc/secrets/rkvm-password";
-      ExecStart = lib.mkForce "${rkvmClient}";
+      ExecStart = lib.mkForce "${config.services.rkvm.package}/bin/rkvm-client ${config.sops.templates."rkvm-client.toml".path}";
     };
   };
 

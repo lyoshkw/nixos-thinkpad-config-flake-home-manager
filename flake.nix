@@ -31,6 +31,11 @@
         url = "github:NixOS/nixos-hardware";
         inputs.nixpkgs.follows = "nixpkgs";
       };
+
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -42,6 +47,7 @@
     spicetify,
     nixos-hardware,
     luciole,
+    sops-nix,
 
   }@inputs:
 
@@ -114,8 +120,14 @@
             ./hosts/thinkpad/power.nix
             ./hosts/thinkpad/remote-access.nix
             ./hosts/thinkpad/services.nix
+            ./hosts/thinkpad/sops.nix
             ./hosts/thinkpad/users.nix
             ./hosts/thinkpad/gaming.nix
+
+            # ========================================
+            # SECRETS
+            # ========================================
+            sops-nix.nixosModules.sops
 
             # ========================================
             # MODULES COMMUNS
