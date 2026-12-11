@@ -7,6 +7,7 @@
   environment.systemPackages = with pkgs; [
     glib # fournit la commande gsettings
     gsettings-desktop-schemas # schémas org.gnome.desktop.interface
+    spotify # music
     thunderbird # email
     unzip # zip
     unrar-free # for .rar
@@ -16,6 +17,7 @@
     bitwarden-desktop # password manager
     nomacs # images
     mpv # media player
+    libva-utils # vainfo : vérifier le décodage VAAPI
     matugen # color
     volantes-cursors # cursors
     pkgs.fetch # 3D fastfetch
@@ -33,5 +35,6 @@
     opencode
     # --- KDE ---
     kdePackages.kdeconnect-kde # for phone
+    kdePackages.kdenlive # video editor
   ];
 }

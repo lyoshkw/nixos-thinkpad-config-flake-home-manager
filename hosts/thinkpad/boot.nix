@@ -17,6 +17,8 @@
     "splash"
   ];
 
+  boot.kernelModules = [ "i2c-dev" ];
+
   boot.plymouth.enable = true;
   boot.plymouth.theme = "nixos-bgrt";
   boot.plymouth.themePackages = [

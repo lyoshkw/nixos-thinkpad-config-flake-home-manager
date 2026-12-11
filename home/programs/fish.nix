@@ -75,14 +75,7 @@
         '';
       };
 
-      dolphin = {
-        description = "Dolphin avec le thème KDE correct";
-        body = ''
-          env QT_QPA_PLATFORMTHEME=kde dolphin $argv
-        '';
-      };
-
-      nrs = {
+nrs = {
         description = "Rebuild NixOS";
         body = "nh os switch /etc/nixos#thinkpad";
       };

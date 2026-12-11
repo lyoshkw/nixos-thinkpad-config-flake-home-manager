@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   programs.steam = {
@@ -8,19 +8,27 @@
   };
 
   environment.systemPackages = with pkgs; [
-    # ==============================
     # Gaming
-    # ==============================
-
     heroic
     mangohud
     protontricks
     gamescope
     protonplus
 
-    # --- Wine ---
+    # Émulation Nintendo
+    dolphin-emu
+    cemu
+    azahar
+    melonds
+    eden
+    dusklight
+
+    # Jeux
+    prismlauncher
+
+    # Wine
+
     wineWow64Packages.full
     winetricks
-
   ];
 }

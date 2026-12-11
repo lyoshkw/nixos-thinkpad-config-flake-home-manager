@@ -1,23 +1,14 @@
-{ config, pkgs, inputs, ... }:
+{ config, pkgs, inputs, monitors, ... }:
 
 {
-  home.username = "lain";
-  home.homeDirectory = "/home/lain";
-
-  home.stateVersion = "26.05";
-  home.enableNixpkgsReleaseCheck = true;
-
-  programs.home-manager.enable = true;
-
-  home.sessionVariables.EDITOR = "zeditor";
-
   imports = [
-
     inputs.mangowm.hmModules.mango
+
     inputs.luciole.homeModules.default
+
     # PROGRAMS
 
-    ./programs/luciole.nix
+    ./programs/icons.nix
     ./programs/librewolf.nix
     ./programs/mako.nix
     ./programs/git.nix
@@ -27,15 +18,16 @@
     ./programs/fastfetch.nix
     ./programs/rofi.nix
     ./programs/btop.nix
+    ./programs/luciole.nix
     ./programs/zathura.nix
     ./programs/cava.nix
     ./programs/vesktop.nix
     ./programs/zed.nix
     ./programs/cli-tools.nix
+    ./programs/obs.nix
     ./programs/mangobar.nix
     ./programs/wlogout.nix
     ./programs/neovim.nix
-    ./programs/icons.nix
 
     # DESKTOP
 
@@ -45,26 +37,102 @@
     # THEME
 
     ./matugen.nix
-
   ];
 
-  # SPOTIFY / SPICETIFY
+  home = {
+    username = "lain";
+    homeDirectory = "/home/lain";
 
-  programs.spicetify = let
-  spicePkgs = inputs.spicetify.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-  in {
-    enable = true;
+    stateVersion = "26.05";
+    enableNixpkgsReleaseCheck = false;
 
+    sessionVariables.EDITOR = "zeditor";
 
-    enabledExtensions = with spicePkgs.extensions; [
-      adblockify
-      hidePodcasts
-      shuffle
+    packages = with pkgs; [
+      libnotify
+      firefoxpwa
+      patchelf
+
+      # APPLICATIONS
     ];
 
-    theme = spicePkgs.themes.default;
+    file = {
+      ".local/share/applications/blueman-matugen.desktop".text = ''
+        [Desktop Entry]
+        Name=Bluetooth Manager Matugen
+        Exec=/home/lain/.local/bin/blueman-manager-matugen
+        Icon=blueman
+        Type=Application
+        Terminal=false
+        Categories=System;
+      '';
+
+      ".local/share/applications/network-editor-matugen.desktop".text = ''
+        [Desktop Entry]
+        Name=Network Connections Matugen
+        Exec=/home/lain/.local/bin/nm-connection-editor-matugen
+        Icon=preferences-system-network
+        Type=Application
+        Terminal=false
+        Categories=System;
+      '';
+
+      ".local/share/applications/pavucontrol-matugen.desktop".text = ''
+        [Desktop Entry]
+        Name=Volume Control Matugen
+        Exec=/home/lain/.local/bin/pavucontrol-matugen
+        Icon=audio-volume-high
+        Type=Application
+        Terminal=false
+        Categories=AudioVideo;
+      '';
+
+      ".local/bin/blueman-manager-matugen" = {
+        source = ./scripts/blueman-manager-matugen;
+        executable = true;
+        force = true;
+      };
+
+      ".local/bin/nm-connection-editor-matugen" = {
+        source = ./scripts/nm-connection-editor-matugen;
+        executable = true;
+        force = true;
+      };
+
+      ".local/bin/pavucontrol-matugen" = {
+        source = ./scripts/pavucontrol-matugen;
+        executable = true;
+        force = true;
+      };
+
+      ".local/bin/glass-opacity" = {
+        source = ./scripts/glass-opacity;
+        executable = true;
+        force = true;
+      };
+
+      ".local/bin/screenshot-area" = {
+        text = ''
+          #!/usr/bin/env bash
+          set -euo pipefail
+
+          dir="$HOME/Images/Screenshots"
+          mkdir -p "$dir"
+
+          geometry="$(slurp)" || exit 0
+          [[ -n "$geometry" ]] || exit 0
+
+          grim -g "$geometry" \
+            "$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+        '';
+        executable = true;
+      };
+    };
   };
 
+  programs.home-manager.enable = true;
+
+  # La sortie qui pilote le thème est définie par hôte (my.monitors.primary).
   xdg.configFile."waypaper/config.ini" = {
     force = true;
     text = ''
@@ -72,7 +140,7 @@
       language = fr
       backend = swww
       folder = ~/Images/wallpapers
-      monitors = eDP-1
+      monitors = ${monitors.primary.name}
       wallpaper = ${config.home.homeDirectory}/Images/wallpapers/wallhaven-jedgo5.jpg
       show_path_in_tooltip = True
       fill = fill
@@ -98,85 +166,21 @@
     '';
   };
 
-  home.packages = with pkgs; [
-    libnotify
-    firefoxpwa
-    patchelf
-    obs-studio
+  # SPOTIFY / SPICETIFY
 
-    # APPLICATIONS
-  ];
+  programs.spicetify =
+    let
+      spicePkgs = inputs.spicetify.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+    in
+    {
+      enable = true;
 
+      enabledExtensions = with spicePkgs.extensions; [
+        adblockify
+        hidePodcasts
+        shuffle
+      ];
 
-  home.file.".local/share/applications/blueman-matugen.desktop".text = ''
-    [Desktop Entry]
-    Name=Bluetooth Manager Matugen
-    Exec=${config.home.homeDirectory}/.local/bin/blueman-manager-matugen
-    Icon=blueman
-    Type=Application
-    Terminal=false
-    Categories=System;
-  '';
-
-  home.file.".local/share/applications/network-editor-matugen.desktop".text = ''
-    [Desktop Entry]
-    Name=Network Connections Matugen
-    Exec=${config.home.homeDirectory}/.local/bin/nm-connection-editor-matugen
-    Icon=preferences-system-network
-    Type=Application
-    Terminal=false
-    Categories=System;
-  '';
-
-  home.file.".local/share/applications/pavucontrol-matugen.desktop".text = ''
-    [Desktop Entry]
-    Name=Volume Control Matugen
-    Exec=${config.home.homeDirectory}/.local/bin/pavucontrol-matugen
-    Icon=audio-volume-high
-    Type=Application
-    Terminal=false
-    Categories=AudioVideo;
-  '';
-
-
-home.file.".local/bin/blueman-manager-matugen" = {
-    source = ./scripts/blueman-manager-matugen;
-    executable = true;
-    force = true;
-  };
-
-  home.file.".local/bin/nm-connection-editor-matugen" = {
-    source = ./scripts/nm-connection-editor-matugen;
-    executable = true;
-    force = true;
-  };
-
-  home.file.".local/bin/pavucontrol-matugen" = {
-    source = ./scripts/pavucontrol-matugen;
-    executable = true;
-    force = true;
-  };
-
-  home.file.".local/bin/glass-opacity" = {
-    source = ./scripts/glass-opacity;
-    executable = true;
-    force = true;
-  };
-
-  home.file.".local/bin/screenshot-area" = {
-    text = ''
-      #!/usr/bin/env bash
-      set -euo pipefail
-
-      dir="$HOME/Images/Screenshots"
-      mkdir -p "$dir"
-
-      geometry="$(slurp)" || exit 0
-      [[ -n "$geometry" ]] || exit 0
-
-      grim -g "$geometry" \
-        "$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
-    '';
-    executable = true;
-  };
+      theme = spicePkgs.themes.default;
+    };
 }

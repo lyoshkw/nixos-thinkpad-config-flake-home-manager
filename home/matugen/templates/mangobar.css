@@ -70,6 +70,8 @@ workspaces:hover {
 #volume,
 #network,
 #clock,
+#battery,
+#custom-tailscale,
 #custom-bluetooth,
 #custom-clipboard,
 #custom-overflow {

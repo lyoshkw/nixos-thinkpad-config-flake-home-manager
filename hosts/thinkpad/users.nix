@@ -3,7 +3,7 @@
   users.users."lain" = {
     isNormalUser = true;
     description = "Lain";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "uinput" "gamemode" ];
     shell = pkgs.fish;
 
   };

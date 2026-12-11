@@ -1,10 +1,6 @@
 { pkgs, ... }:
 
-let
-  btop = pkgs.btop.override {
-    cudaSupport = true;
-  };
-in
 {
-  home.packages = [ btop ];
+  # Pas de CUDA sur le ThinkPad (Intel UHD 620).
+  home.packages = [ pkgs.btop ];
 }

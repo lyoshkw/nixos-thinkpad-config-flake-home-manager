@@ -24,12 +24,11 @@ in
 {
   home.packages = [ yamis ];
 
-  home.activation.setYamisIconTheme =
-    lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-      run ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 \
-        --file kdeglobals \
-        --group Icons \
-        --key Theme \
-        YAMIS
-    '';
+  home.activation.setYamisIconTheme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 \
+      --file kdeglobals \
+      --group Icons \
+      --key Theme \
+      YAMIS
+  '';
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Matugen est piloté par le fond d'écran défini dans Waypaper (eDP-1).
+# Matugen est piloté par le fond d'écran défini dans Waypaper.
 set -Eeuo pipefail
 
 MONITOR="${1:-}"
@@ -8,10 +8,10 @@ WALLPAPER="${2:-}"
 # Waypaper exécute post_command pour chaque sortie lors de --restore.
 # Les autres écrans gardent leur fond indépendant sans relancer Matugen.
 # La sortie qui pilote le thème est centralisée dans ~/.config/katugen/monitor
-# (gérée par home/matugen.nix), avec eDP-1 comme valeur par défaut.
+# (gérée par home/matugen.nix), avec la sortie de l'hôte comme valeur par défaut.
 MONITOR_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/katugen/monitor"
 TARGET_MONITOR="$(head -n1 "$MONITOR_FILE" 2>/dev/null || true)"
-TARGET_MONITOR="${TARGET_MONITOR:-eDP-1}"
+TARGET_MONITOR="${TARGET_MONITOR:-@defaultMonitor@}"
 [[ "$MONITOR" == "$TARGET_MONITOR" ]] || exit 0
 
 if [[ -z "$WALLPAPER" || ! -f "$WALLPAPER" ]]; then

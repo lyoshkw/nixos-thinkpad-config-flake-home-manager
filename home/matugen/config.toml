@@ -1,121 +1,121 @@
-# Matugen configuration — gérée par Home Manager (/etc/nixos/home/matugen).
-# Les chemins input_path sont relatifs à ce fichier : modifier ce dépôt puis rebuild.
+# Matugen configuration — gérée par NixOS (/etc/nixos/home/matugen).
+# Ajouter/retirer un template ici, puis rebuild la configuration.
 
 [config]
 
 [templates.gtk3]
-input_path  = 'templates/gtk3.css'
+input_path  = '@TEMPLATES@/gtk3.css'
 output_path = '@HOME@/.config/gtk-3.0/matugen.css'
 
 [templates.gtk4]
-input_path  = 'templates/gtk4.css'
+input_path  = '@TEMPLATES@/gtk4.css'
 output_path = '@HOME@/.config/gtk-4.0/matugen.css'
 post_hook   = '@HOME@/.local/share/katugen/template-apply.sh gtk "$KATUGEN_MODE"'
 
 [templates.foot]
-input_path  = 'templates/terminal/foot.ini'
+input_path  = '@TEMPLATES@/terminal/foot.ini'
 output_path = '@HOME@/.config/foot/themes/matugen.ini'
 
 [templates.btop]
-input_path  = 'templates/btop.theme'
+input_path  = '@TEMPLATES@/btop.theme'
 output_path = '@HOME@/.config/btop/themes/matugen.theme'
 post_hook   = '@HOME@/.local/share/katugen/template-apply.sh btop'
 
 [templates.cava]
-input_path  = 'templates/cava.ini'
+input_path  = '@TEMPLATES@/cava.ini'
 output_path = '@HOME@/.config/cava/themes/matugen'
 post_hook   = '@HOME@/.local/share/katugen/template-apply.sh cava'
 
 [templates.zathura]
-input_path  = 'templates/zathurarc'
+input_path  = '@TEMPLATES@/zathurarc'
 output_path = '@HOME@/.config/zathura/matugenrc'
 post_hook   = '@HOME@/.local/share/katugen/template-apply.sh zathura'
 
 [templates.discord-material-vesktop]
-input_path  = 'templates/discord-material.css'
+input_path  = '@TEMPLATES@/discord-material.css'
 output_path = '@HOME@/.config/Vencord/themes/matugen-material.theme.css'
 
 [templates.discord-midnight-vesktop]
-input_path  = 'templates/discord-midnight.css'
+input_path  = '@TEMPLATES@/discord-midnight.css'
 output_path = '@HOME@/.config/Vencord/themes/matugen-midnight.theme.css'
 
 [templates.steam]
-input_path  = 'templates/steam.css'
+input_path  = '@TEMPLATES@/steam.css'
 output_path = '@HOME@/.steam/steam/steamui/skins/Material-Theme/css/main/colors/matugen.css'
 
 [templates.starship]
-input_path  = 'templates/starship-palette.toml'
+input_path  = '@TEMPLATES@/starship-palette.toml'
 output_path = '@HOME@/.config/starship/matugen-palette.toml'
-post_hook   = '@HOME@/.local/bin/starship-matugen || true'
+post_hook   = '@HOME@/.local/bin/starship-matugen'
 
 [templates.adwsteamgtk]
-input_path = 'templates/adwsteamgtk.css'
+input_path = '@TEMPLATES@/adwsteamgtk.css'
 output_path = '@HOME@/.config/AdwSteamGtk/custom.css'
-post_hook = "sh -c 'if pgrep -x steam >/dev/null 2>&1; then adwaita-steam-gtk -i || true; fi'"
+post_hook = "sh -c 'if pgrep -x steam >/dev/null 2>&1; then adwaita-steam-gtk -i; fi'"
 
 [templates.nvim]
-input_path  = 'templates/nvim/hyprlain.lua'
+input_path  = '@TEMPLATES@/nvim/hyprlain.lua'
 output_path = '@HOME@/.config/nvim/lua/themes/matugen-colors.lua'
 post_hook   = 'pkill -USR1 -x nvim || true'
 
 [templates.mako]
-input_path  = 'templates/mako.conf'
+input_path  = '@TEMPLATES@/mako.conf'
 output_path = '@HOME@/.config/mako/themes/matugen'
 post_hook   = '@HOME@/.local/share/katugen/template-apply.sh mako'
 
 [templates.mango]
-input_path = 'templates/mango.conf'
+input_path = '@TEMPLATES@/mango.conf'
 output_path = '@HOME@/.config/mango/matugen.conf'
 post_hook = 'mmsg dispatch reload_config || true'
 
 [templates.mangobar]
-input_path = 'templates/mangobar.css'
+input_path = '@TEMPLATES@/mangobar.css'
 output_path = '@HOME@/.config/mangobar/style.css'
 
 [templates.fastfetch]
-input_path = 'templates/fastfetch-colors.jsonc'
+input_path = '@TEMPLATES@/fastfetch-colors.jsonc'
 output_path = '@HOME@/.config/fastfetch/matugen-colors.jsonc'
 
 [templates.swaylock]
-input_path = 'templates/swaylock.conf'
+input_path = '@TEMPLATES@/swaylock.conf'
 output_path = '@HOME@/.config/swaylock/matugen.conf'
 
 [templates.wlogout]
-input_path  = 'templates/wlogout.css'
+input_path  = '@TEMPLATES@/wlogout.css'
 output_path = '@HOME@/.config/wlogout/style.css'
 
 [templates.wlogout-lock-icon]
-input_path = 'templates/wlogout-icons/lock.svg'
+input_path = '@TEMPLATES@/wlogout-icons/lock.svg'
 output_path = '@HOME@/.config/wlogout/icons/lock.svg'
 
 [templates.wlogout-logout-icon]
-input_path = 'templates/wlogout-icons/logout.svg'
+input_path = '@TEMPLATES@/wlogout-icons/logout.svg'
 output_path = '@HOME@/.config/wlogout/icons/logout.svg'
 
 [templates.wlogout-suspend-icon]
-input_path = 'templates/wlogout-icons/suspend.svg'
+input_path = '@TEMPLATES@/wlogout-icons/suspend.svg'
 output_path = '@HOME@/.config/wlogout/icons/suspend.svg'
 
 [templates.wlogout-reboot-icon]
-input_path = 'templates/wlogout-icons/reboot.svg'
+input_path = '@TEMPLATES@/wlogout-icons/reboot.svg'
 output_path = '@HOME@/.config/wlogout/icons/reboot.svg'
 
 [templates.wlogout-shutdown-icon]
-input_path = 'templates/wlogout-icons/shutdown.svg'
+input_path = '@TEMPLATES@/wlogout-icons/shutdown.svg'
 output_path = '@HOME@/.config/wlogout/icons/shutdown.svg'
 
 [templates.waypaper]
-input_path = 'templates/waypaper.css'
+input_path = '@TEMPLATES@/waypaper.css'
 output_path = '@HOME@/.config/waypaper/style.css'
 
 [templates.zed]
-input_path = 'templates/zed.json'
+input_path = '@TEMPLATES@/zed.json'
 output_path = '@HOME@/.config/zed/themes/noctalia.json'
 
 [templates.rofi]
-input_path = 'templates/rofi-colors.rasi'
+input_path = '@TEMPLATES@/rofi-colors.rasi'
 output_path = '@HOME@/.config/rofi/colors.rasi'
 
 [templates.luciole]
-input_path = 'templates/luciole-colors.toml'
+input_path = '@TEMPLATES@/luciole-colors.toml'
 output_path = '@HOME@/.config/luciole/colors.toml'

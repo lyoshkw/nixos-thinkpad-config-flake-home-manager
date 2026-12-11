@@ -1230,10 +1230,12 @@ static int append_module_entries(Bar *bar, int id, ModuleEntry *ents, int max,
           st = &g_rt->st_tags[1];
         else
           st = &g_rt->st_tags[3];
-        
-          ents[n++] = (ModuleEntry){.text = g_cfg.tag_names[i], .st = st,
-                                  .module = "tags", .tag = i};
-      }
+
+        ents[n++] = (ModuleEntry){.text = g_cfg.tag_names[i],
+                                  .st = st,
+                                  .module = "tags",
+                                  .tag = i};
+        }
     }
     break;
   case M_LAYOUT:

@@ -1,10 +1,21 @@
 { config, pkgs, ... }:
 
 {
+  # TLP gère déjà les profils et les seuils de charge du ThinkPad ;
+  # power-profiles-daemon entre en conflit avec lui, donc il reste désactivé
+  # sur ce laptop (contrairement au desktop).
   services.power-profiles-daemon.enable = false;
   services.auto-cpufreq.enable = false;
+
   # Gestion de l'énergie et batterie
   services.upower.enable = true;
+
+  # Fermeture du capot : suspension, sauf en station d'accueil.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "suspend";
+    HandleLidSwitchExternalPower = "suspend";
+    HandleLidSwitchDocked = "ignore";
+  };
 
   services.tlp = {
     enable = true;

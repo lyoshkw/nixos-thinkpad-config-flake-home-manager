@@ -2,15 +2,15 @@
 """Sélectionne le fond d'écran Waypaper associé à la sortie Matugen.
 
 La sortie cible est lue depuis ~/.config/katugen/monitor (une ligne, ex.
-« eDP-1 »). Le script privilégie cette sortie, puis retombe sur le premier
-fond valide afin que Waypaper reste utilisable si la configuration change.
+« @defaultMonitor@ »). Le script privilégie cette sortie, puis retombe sur le
+premier fond valide afin que Waypaper reste utilisable si la configuration change.
 """
 
 import configparser
 import os
 import sys
 
-DEFAULT_MONITOR = "eDP-1"
+DEFAULT_MONITOR = "@defaultMonitor@"
 
 
 def target_monitor() -> str:

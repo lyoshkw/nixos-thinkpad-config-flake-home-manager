@@ -1,4 +1,14 @@
-{ config, pkgs, ... }:
+{ lib, pkgs, monitors, ... }:
+
+let
+  # Le script Python est généré avec la sortie principale de l'hôte.
+  waypaperMonitor = pkgs.replaceVars ../scripts/waypaper-monitor.py {
+    defaultMonitor = monitors.primary.name;
+  };
+
+  monitorRule = m:
+    "name:^${m.name}$,width:${toString m.width},height:${toString m.height},refresh:${m.refresh},x:${toString m.x},y:${toString m.y},scale:${m.scale}${lib.optionalString m.primary ",primary:1"}";
+in
 
 {
   home.packages = with pkgs; [
@@ -78,30 +88,30 @@
     executable = true;
 
     text = ''
-          #!/usr/bin/env bash
-          set -euo pipefail
+                #!/usr/bin/env bash
+                set -euo pipefail
 
-          THEME="$HOME/.config/swaylock/matugen.conf"
-          WAYPAPER="$HOME/.config/waypaper/config.ini"
-
-
-          WALLPAPER="$(${config.home.homeDirectory}/.local/bin/waypaper-monitor "$WAYPAPER")"
+                THEME="$HOME/.config/swaylock/matugen.conf"
+                WAYPAPER="$HOME/.config/waypaper/config.ini"
 
 
-          if [[ ! -f "$THEME" ]]; then
-            echo "Thème Matugen introuvable : $THEME" >&2
-            exit 1
-          fi
+                WALLPAPER="$(${pkgs.python3}/bin/python3 ${waypaperMonitor} "$WAYPAPER")"
 
-          if [[ ! -f "$WALLPAPER" ]]; then
-            echo "Fond Waypaper introuvable : $WALLPAPER" >&2
-            exit 1
-          fi
 
-          exec ${pkgs.swaylock-effects}/bin/swaylock \
-            -f \
-            -C "$THEME" \
-            --image "$WALLPAPER"
+                if [[ ! -f "$THEME" ]]; then
+                  echo "Thème Matugen introuvable : $THEME" >&2
+                  exit 1
+                fi
+
+                if [[ ! -f "$WALLPAPER" ]]; then
+                  echo "Fond Waypaper introuvable : $WALLPAPER" >&2
+                  exit 1
+                fi
+
+                exec ${pkgs.swaylock-effects}/bin/swaylock \
+                  -f \
+                  -C "$THEME" \
+                  --image "$WALLPAPER"
     '';
   };
 
@@ -111,7 +121,7 @@
     timeouts = [
       {
         timeout = 3600;
-        command = "${config.home.homeDirectory}/.local/bin/swaylock-matugen";
+        command = "/home/lain/.local/bin/swaylock-matugen";
       }
       {
         timeout = 7200;
@@ -120,7 +130,7 @@
     ];
 
     events = {
-      before-sleep = "${config.home.homeDirectory}/.local/bin/swaylock-matugen";
+      before-sleep = "/home/lain/.local/bin/swaylock-matugen";
     };
   };
 
@@ -129,13 +139,17 @@
 
     settings = {
       xkb_rules_layout = "fr";
+
       source_optional = [
-        "${config.home.homeDirectory}/.config/mango/matugen.conf"
+        "/home/lain/.config/mango/matugen.conf"
       ];
 
-      # Moniteurs
-      monitor_rule = [
-        "name:^eDP-1$,width:1920,height:1080,refresh:59,96,x:0,y:0,scale:1,primary:1"
+      # Moniteurs définis par hôte via my.monitors (modules/monitors.nix).
+      # Le moniteur principal doit correspondre à ~/.config/katugen/monitor
+      # (utilisé par Matugen et swaylock).
+      monitor_rule = map monitorRule [
+        monitors.primary
+        monitors.secondary
       ];
 
       # Layouts
@@ -204,7 +218,7 @@
       bind = [
         # Applications
         "SUPER,t,spawn,foot"
-        "SUPER,d,spawn,vesktop"
+        "SUPER,d,spawn,discord"
         "SUPER,w,spawn,librewolf"
         "SUPER,a,spawn,heroic"
         "SUPER,z,spawn,steam"
@@ -212,12 +226,15 @@
         "SUPER,o,spawn,obs"
         "SUPER,s,spawn,spotify"
         "SUPER,e,spawn,luciole"
-        "SUPER,y,spawn,${config.home.homeDirectory}/Documents/app/YouTube-Music-3.12.0.appimage"
+        "SUPER,y,spawn,/home/lain/Documents/app/YouTube-Music-3.12.0.appimage"
         "SUPER,l,spawn,wlogout -b 5"
-        "SUPER+CTRL,l,spawn,${config.home.homeDirectory}/.local/bin/swaylock-matugen"
+        "SUPER+CTRL,l,spawn,/home/lain/.local/bin/swaylock-matugen"
 
         # Fond d'écran
         "SUPER+SHIFT,a,spawn,waypaper"
+
+        # Profil d'alimentation TLP (notification via mako)
+        "SUPER,b,spawn,/home/lain/.local/bin/tlp-cycle"
 
         # Captures d'écran
         "SUPER+SHIFT,s,spawn_shell,grim -g \"$(slurp)\" - | wl-copy"
@@ -278,7 +295,7 @@
       ];
 
       bindr = [
-        "SUPER,Super_L,spawn,${config.home.homeDirectory}/.local/bin/rofi-launcher"
+        "SUPER,Super_L,spawn,/home/lain/.local/bin/rofi-launcher"
       ];
 
       # Mouse Button Bindings
@@ -355,39 +372,40 @@
       float_full_to_top = 0;
       drag_tile_to_tile = 1;
     };
-autostart_sh = ''
-  systemctl --user import-environment MANGO_INSTANCE_SIGNATURE
+    autostart_sh = ''
+      systemctl --user import-environment MANGO_INSTANCE_SIGNATURE
 
-  AWWW="${pkgs.awww}/bin/awww"
-  AWWW_DAEMON="${pkgs.awww}/bin/awww-daemon"
-  WAYPAPER="${pkgs.waypaper}/bin/waypaper"
+      AWWW="${pkgs.awww}/bin/awww"
+      AWWW_DAEMON="${pkgs.awww}/bin/awww-daemon"
+      WAYPAPER="${pkgs.waypaper}/bin/waypaper"
 
-  # Démarrage du daemon.
-  if ! "$AWWW" query >/dev/null 2>&1; then
-    "$AWWW_DAEMON" >> "$HOME/.cache/awww-daemon.log" 2>&1 &
-    for attempt in {1..50}; do
-      "$AWWW" query >/dev/null 2>&1 && break
-      sleep 0.2
-    done
-  fi
+      # Démarrage du daemon.
+      if ! "$AWWW" query >/dev/null 2>&1; then
+        "$AWWW_DAEMON" >> "$HOME/.cache/awww-daemon.log" 2>&1 &
+        for attempt in {1..50}; do
+          "$AWWW" query >/dev/null 2>&1 && break
+          sleep 0.2
+        done
+      fi
 
-  # Restauration des fonds.
-  if "$AWWW" query >/dev/null 2>&1; then
-    pkill -x swaybg 2>/dev/null || true
-    "$WAYPAPER" --restore >> "$HOME/.cache/waypaper-restore.log" 2>&1 &
-  else
-    echo "Erreur : daemon awww indisponible" >&2
-  fi
+      # Restauration des fonds.
+      if "$AWWW" query >/dev/null 2>&1; then
+        pkill -x swaybg 2>/dev/null || true
+        "$WAYPAPER" --restore >> "$HOME/.cache/waypaper-restore.log" 2>&1 &
+      else
+        echo "Erreur : daemon awww indisponible" >&2
+      fi
 
-  mako &
+      pgrep -x mako >/dev/null || mako &
 
-  # Interface système Tailscale : une seule instance, seulement si la
-  # sous-commande existe dans cette version.
-  if command -v tailscale >/dev/null 2>&1 &&
-    tailscale help 2>/dev/null | grep -q '^  systray' &&
-    ! pgrep -f 'tailscale systray' >/dev/null 2>&1; then
-    tailscale systray >/dev/null 2>&1 &
-  fi
-'';
+      # Interface système Tailscale : une seule instance, seulement si la
+      # sous-commande existe dans cette version. setsid la détache de la
+      # session Mango pour qu'elle survive à la fin du script d'autostart.
+      if command -v tailscale >/dev/null 2>&1 &&
+        tailscale help 2>/dev/null | grep -q '^  systray' &&
+        ! pgrep -f 'tailscale systray' >/dev/null 2>&1; then
+        setsid tailscale systray >> "$HOME/.cache/tailscale-systray.log" 2>&1 &
+      fi
+    '';
   };
 }

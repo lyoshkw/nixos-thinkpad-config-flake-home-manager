@@ -1,56 +1,42 @@
 { config, lib, ... }:
 
-# Module réutilisable Tailscale.
-# - Host laptop : useRoutingFeatures = "client" (accepter les routes/exit nodes).
-# - Host routeur/exit node : "server" (active l'IP forwarding) ou "both".
 let
   cfg = config.my.tailscale;
 in
 {
   options.my.tailscale = {
-    enable = lib.mkEnableOption "Tailscale";
+    enable = lib.mkEnableOption "Tailscale profile (reusable across hosts)";
 
     operator = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
+      type = lib.types.str;
+      default = "lain";
+      description = "User allowed to control tailscale without sudo.";
+    };
+
+    # Optional: path to a secret containing a Tailscale auth key (recommended via sops-nix).
+    # When set, NixOS's built-in tailscaled-autoconnect service will log in automatically.
+    authKeyFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
       default = null;
-      example = "lain";
-      description = ''
-        Utilisateur local autorisé à piloter Tailscale sans sudo
-        (tailscale set --operator=...).
-      '';
+      description = "Optional auth key file for automatic login (use a sops secret path).";
     };
 
     useRoutingFeatures = lib.mkOption {
       type = lib.types.enum [ "none" "client" "server" "both" ];
-      default = "none";
-      description = ''
-        Fonctionnalités de routage Tailscale. "client" accepte les routes et
-        exit nodes et assouplit le reverse path filtering ; "server" active
-        l'IP forwarding pour annoncer des routes ; "both" cumule les deux.
-      '';
+      default = "client";
+      description = "Routing features: client is the safe desktop/laptop default.";
     };
 
     acceptRoutes = lib.mkOption {
       type = lib.types.bool;
-      default = false;
-      description = "Accepter les routes et exit nodes annoncés par le tailnet.";
+      default = true;
+      description = "Accept subnet routes/exit-node routes advertised by other nodes.";
     };
 
     acceptDns = lib.mkOption {
       type = lib.types.bool;
-      default = false;
-      description = "Utiliser MagicDNS (résolution des noms du tailnet).";
-    };
-
-    authKeyFile = lib.mkOption {
-      type = lib.types.nullOr lib.types.path;
-      default = null;
-      example = "/run/secrets/tailscale-authkey";
-      description = ''
-        Fichier contenant une auth key Tailscale. Si défini, Tailscale se
-        connecte automatiquement au démarrage (tailscaled-autoconnect).
-        À fournir via sops-nix plutôt qu'en clair.
-      '';
+      default = true;
+      description = "Accept MagicDNS from the tailnet.";
     };
   };
 
@@ -58,20 +44,16 @@ in
     services.tailscale = {
       enable = true;
       openFirewall = true;
-
-      inherit (cfg) useRoutingFeatures authKeyFile;
-
-      # --operator rend le CLI utilisable sans sudo.
-      extraSetFlags = lib.optional (cfg.operator != null) "--operator=${cfg.operator}";
-
-      # Appliqués par tailscaled-autoconnect quand une auth key est fournie.
+      useRoutingFeatures = cfg.useRoutingFeatures;
+      authKeyFile = cfg.authKeyFile;
+      extraSetFlags = [ "--operator=${cfg.operator}" ];
+      # extraUpFlags are used by the built-in tailscaled-autoconnect when authKeyFile is set.
       extraUpFlags =
-        lib.optional cfg.acceptRoutes "--accept-routes"
-        ++ lib.optional cfg.acceptDns "--accept-dns"
-        ++ lib.optional (cfg.operator != null) "--operator=${cfg.operator}";
+        [ "--accept-routes=${lib.boolToString cfg.acceptRoutes}" "--accept-dns=${lib.boolToString cfg.acceptDns}" ]
+        ++ lib.optionals (cfg.operator != "") [ "--operator=${cfg.operator}" ];
     };
 
-    # Le trafic de l'interface Tailscale est de confiance (SSH, RDP, etc.).
+    # Trust the tailnet interface (traffic is already authenticated by Tailscale).
     networking.firewall.trustedInterfaces = [ "tailscale0" ];
   };
 }

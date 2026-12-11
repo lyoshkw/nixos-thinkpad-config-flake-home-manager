@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 let
   treesitterGrammars = pkgs.symlinkJoin {
@@ -40,8 +40,6 @@ in
     treesitterGrammars
   ];
 
-
-home.sessionVariables.NVIM_TREESITTER_PARSER_DIR =
-  "${treesitterGrammars}";
+  home.sessionVariables.NVIM_TREESITTER_PARSER_DIR = "${treesitterGrammars}";
 
 }

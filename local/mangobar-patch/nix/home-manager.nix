@@ -11,7 +11,7 @@ in
     package = lib.mkOption {
       type = lib.types.package;
       default = package;
-      defaultText = lib.literalExpression "inputs.mangobar.packages.\${pkgs.system}.default";
+     defaultText = lib.literalExpression "inputs.mangobar.packages.\${pkgs.stdenv.hostPlatform.system}.default";
       description = "The mangobar package to run.";
     };
 

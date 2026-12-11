@@ -1,7 +1,7 @@
 { config, pkgs, ... }:
 
 {
-  networking.hostName = "Copland-OS";
+  networking.hostName = "LainPad";
 
   networking.networkmanager.enable = true;
 

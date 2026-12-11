@@ -1,13 +1,30 @@
-{ config, pkgs, ... }:
+{ ... }:
 
 {
   # --- Nix store & build ---
-  nix.settings.auto-optimise-store = true;
-  nixpkgs.config.allowUnfree = true;
-  nixpkgs.config.problems.handlers."gtk+".broken = "warn";
+  nix.settings = {
+    auto-optimise-store = true;
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+  };
 
-  # --- SSD ---
-  services.fstrim.enable = true;
+  nixpkgs.config.allowUnfree = true;
+
+  services = {
+    # --- SSD ---
+    fstrim.enable = true;
+
+    # --- Logs ---
+    journald.settings.Journal = {
+      SystemMaxUse = "200M";
+      SystemMaxFileSize = "50M";
+    };
+
+    # --- Firmware ---
+    fwupd.enable = true;
+  };
 
   # --- Swap compressé ---
   zramSwap = {
@@ -16,18 +33,15 @@
     algorithm = "zstd";
   };
 
-  # --- Gestion mémoire ---
+  # --- Stabilité mémoire ---
   boot.kernel.sysctl = {
-    "vm.swappiness" = 15;
+    "vm.swappiness" = 10;
     "vm.vfs_cache_pressure" = 50;
   };
 
-  systemd.oomd.enable = true;
-
-  # --- Logs ---
-  services.journald.settings.Journal = {
-    SystemMaxUse = "200M";
-    SystemMaxFileSize = "50M";
+  systemd.oomd = {
+    enable = true;
+    enableRootSlice = true;
   };
 
   # --- Documentation ---
@@ -36,13 +50,4 @@
 
   # --- Réseau ---
   networking.nftables.enable = true;
-
-  # --- Firmware ThinkPad ---
-  services.fwupd.enable = true;
-
-  # --- Nix moderne ---
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
 }

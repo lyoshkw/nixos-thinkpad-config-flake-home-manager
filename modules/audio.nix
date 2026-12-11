@@ -1,5 +1,5 @@
+{ ... }:
 
-{ config, pkgs, ... }:
 {
   services.pulseaudio.enable = false;
 
@@ -14,5 +14,8 @@
     };
 
     pulse.enable = true;
+
+    # Gestionnaire de session audio
+    wireplumber.enable = true;
   };
 }

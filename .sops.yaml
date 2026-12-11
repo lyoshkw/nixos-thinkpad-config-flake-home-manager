@@ -1,10 +1,10 @@
 keys:
-  - &thinkpad age12s5f43z2gtkcl6l5mtl4pzre2gdnl8uhza3acx97hrd9wu2g6easjgcc2w
   - &desktop age1z40shepw8ag3njst3kkmv7064ru4zefz8rh9qh2eueptj8law4yq980qjj
+  - &thinkpad age12s5f43z2gtkcl6l5mtl4pzre2gdnl8uhza3acx97hrd9wu2g6easjgcc2w
 
 creation_rules:
-  - path_regex: secrets/.*\.yaml$
+  - path_regex: secrets/[^/]+\.yaml$
     key_groups:
       - age:
-          - *thinkpad
           - *desktop
+          - *thinkpad

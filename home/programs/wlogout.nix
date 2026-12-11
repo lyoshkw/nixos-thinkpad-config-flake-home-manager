@@ -1,13 +1,13 @@
 # Menu de déconnexion wlogout — layout et icônes.
 # Les couleurs et le style sont générés par Matugen dans style.css.
-{ config, ... }:
+{ ... }:
 {
   xdg.configFile."wlogout/layout" = {
     force = true;
     text = ''
       {
           "label" : "lock",
-          "action" : "${config.home.homeDirectory}/.local/bin/swaylock-matugen",
+          "action" : "/home/lain/.local/bin/swaylock-matugen",
           "text" : "Verrouiller",
           "keybind" : "l"
       }

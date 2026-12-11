@@ -45,7 +45,7 @@ in
     # Menu Tailscale (rofi) + lancement du systray, utilisés par mangobar.
     (writeShellApplication {
       name = "tailscale-menu";
-      runtimeInputs = [ jq procps rofi tailscale ];
+      runtimeInputs = [ coreutils jq libnotify procps rofi tailscale wl-clipboard xdg-utils ];
       text = ''
         state() {
           if ! command -v tailscale >/dev/null 2>&1; then
@@ -60,6 +60,20 @@ in
           esac
         }
 
+        ip4() {
+          tailscale ip -4 2>/dev/null | head -n 1
+        }
+
+        exit_node() {
+          tailscale status --json 2>/dev/null |
+            jq -r '.ExitNodeStatus.TailscaleIPs[0] // empty' 2>/dev/null
+        }
+
+        exit_nodes() {
+          tailscale status --json 2>/dev/null |
+            jq -r '.Peer // {} | to_entries[] | select(.value.ExitNodeOption == true) | "\(.value.HostName)\t\(.value.TailscaleIPs[0])"' 2>/dev/null
+        }
+
         systray() {
           command -v tailscale >/dev/null 2>&1 || return 0
           tailscale help 2>/dev/null | grep -q '^  systray' || return 0
@@ -67,20 +81,56 @@ in
           tailscale systray >/dev/null 2>&1 &
         }
 
+        exit_menu() {
+          local current choice ip name
+          current="$(exit_node)"
+          local -a items=()
+          if [ -n "$current" ]; then
+            items+=("Désactiver l'exit node ($current)")
+          fi
+          while IFS=$'\t' read -r name ip; do
+            [ -n "$ip" ] || continue
+            [ "$ip" = "$current" ] && continue
+            items+=("$name ($ip)")
+          done < <(exit_nodes)
+          if [ "''${#items[@]}" -eq 0 ]; then
+            items=("Aucun exit node disponible")
+          fi
+          choice="$(printf '%s\n' "''${items[@]}" | rofi -dmenu -p 'Exit node')" || return 0
+          case "$choice" in
+            "Désactiver"*) tailscale set --exit-node= ;;
+            "Aucun"*) return 0 ;;
+            *)
+              ip="''${choice##*\(}"
+              ip="''${ip%)}"
+              tailscale set --exit-node="$ip"
+              ;;
+          esac
+        }
+
         menu() {
-          local st choice
+          local st choice ip
           st="$(state)"
           local -a items=()
           case "$st" in
-            ts) items=("Déconnecter" "Statut" "Interface systray") ;;
-            login) items=("Se connecter" "Interface systray") ;;
-            *) items=("Se connecter" "Statut") ;;
+            ts) items=("Déconnecter" "Exit node…" "Statut" "Copier l'IP" "Admin web" "Interface systray") ;;
+            login) items=("Se connecter" "Statut" "Admin web" "Interface systray") ;;
+            *) items=("Se connecter" "Statut" "Admin web") ;;
           esac
           choice="$(printf '%s\n' "''${items[@]}" | rofi -dmenu -p 'Tailscale')" || return 0
           case "$choice" in
-            "Se connecter") tailscale up ;;
+            "Se connecter") tailscale up --accept-routes --accept-dns ;;
             "Déconnecter") tailscale down ;;
+            "Exit node…") exit_menu ;;
             "Statut") tailscale status | rofi -dmenu -p 'Tailscale' ;;
+            "Copier l'IP")
+              ip="$(ip4)"
+              if [ -n "$ip" ]; then
+                printf '%s' "$ip" | wl-copy
+                notify-send "Tailscale" "IP copiée : $ip"
+              fi
+              ;;
+            "Admin web") xdg-open 'https://login.tailscale.com/admin/machines' >/dev/null 2>&1 & ;;
             "Interface systray") systray ;;
           esac
         }
@@ -117,7 +167,6 @@ in
         "pulseaudio"
         "custom/bluetooth"
         "network"
-        "custom/tailscale"
         "custom/kdeconnect"
         "tray"
         "battery"
@@ -138,15 +187,6 @@ in
         "format-disconnected" = "{icon}";
         "on-click" =
           "env XDG_CONFIG_HOME=${config.home.homeDirectory}/.config/gtk-matugen-apps GTK_THEME=Breeze-Dark-Matugen nm-connection-editor";
-      };
-
-      # Tailscale : ts = connecté, login = à authentifier, off = arrêté, ? = inconnu.
-      "custom/tailscale" = {
-        exec = "tailscale-menu status";
-        interval = 10;
-        format = "{}";
-        "on-click" = "tailscale-menu menu";
-        "on-click-right" = "tailscale-menu systray";
       };
 
       "custom/bluetooth" = {
